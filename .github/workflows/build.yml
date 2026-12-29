@@ -108,6 +108,8 @@ jobs:
     name: Build ${{ inputs.target }}/${{ inputs.subtarget }}/${{ inputs.profile }}
     runs-on: ubuntu-22.04
     timeout-minutes: 360
+    env:
+      CCACHE_MAXSIZE: 2G
     outputs:
       upstream_commit: ${{ steps.upstream.outputs.sha }}
 
@@ -245,6 +247,15 @@ jobs:
           key: fanchmwrt-dl-${{ runner.os }}-${{ hashFiles('source/feeds.conf.default', 'configs/base.config') }}
           restore-keys: |
             fanchmwrt-dl-${{ runner.os }}-
+
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: source/.ccache
+          key: fanchmwrt-ccache-${{ runner.os }}-${{ inputs.architecture }}-${{ inputs.target }}-${{ inputs.subtarget }}-${{ hashFiles('configs/base.config', 'patches/*.patch') }}
+          restore-keys: |
+            fanchmwrt-ccache-${{ runner.os }}-${{ inputs.architecture }}-${{ inputs.target }}-${{ inputs.subtarget }}-
+            fanchmwrt-ccache-${{ runner.os }}-${{ inputs.architecture }}-
 
       - name: Update and install feeds
         working-directory: source
